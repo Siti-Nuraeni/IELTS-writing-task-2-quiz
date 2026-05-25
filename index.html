@@ -1,0 +1,603 @@
+
+<style>
+  :root { --q-total: 30; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  #app { padding: 1rem 0; max-width: 680px; }
+
+  .header { margin-bottom: 1.5rem; }
+  .header h2 { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .header p { font-size: 13px; color: var(--color-text-secondary); }
+
+  .progress-bar-wrap { background: var(--color-background-secondary); border-radius: 99px; height: 6px; margin-bottom: 6px; }
+  .progress-bar-fill { height: 6px; border-radius: 99px; background: #534AB7; transition: width 0.3s; }
+  .progress-label { font-size: 12px; color: var(--color-text-tertiary); margin-bottom: 1.5rem; }
+
+  .criteria-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .tab { font-size: 11px; padding: 4px 10px; border-radius: 99px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+  .tab.active { background: #534AB7; border-color: #534AB7; color: #fff; }
+
+  .q-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+  .q-meta { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+  .q-num { font-size: 12px; font-weight: 500; color: var(--color-text-tertiary); }
+  .badge { font-size: 11px; padding: 3px 9px; border-radius: 99px; font-weight: 500; }
+  .badge-ta { background: #E6F1FB; color: #185FA5; }
+  .badge-cc { background: #EAF3DE; color: #3B6D11; }
+  .badge-lr { background: #FAEEDA; color: #854F0B; }
+  .badge-gr { background: #FBEAF0; color: #993556; }
+  .badge-done { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+
+  .q-text { font-size: 15px; color: var(--color-text-primary); line-height: 1.6; margin-bottom: 1rem; }
+  .hint-btn { font-size: 12px; color: #534AB7; cursor: pointer; border: none; background: none; padding: 0; margin-bottom: 10px; display: flex; align-items: center; gap: 4px; }
+  .hint-box { font-size: 13px; color: var(--color-text-secondary); background: var(--color-background-secondary); border-left: 3px solid #534AB7; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 8px 12px; margin-bottom: 10px; line-height: 1.5; display: none; }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option-btn { text-align: left; font-size: 14px; line-height: 1.5; padding: 10px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); cursor: pointer; transition: all 0.15s; }
+  .option-btn:hover:not(:disabled) { background: var(--color-background-secondary); border-color: #534AB7; }
+  .option-btn.correct { background: #EAF3DE; border-color: #639922; color: #27500A; }
+  .option-btn.wrong { background: #FCEBEB; border-color: #A32D2D; color: #501313; }
+  .option-btn.reveal-correct { background: #EAF3DE; border-color: #639922; color: #27500A; }
+
+  .justification { font-size: 13px; line-height: 1.55; color: var(--color-text-secondary); background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 14px; margin-top: 10px; display: none; }
+  .justification strong { color: var(--color-text-primary); font-weight: 500; }
+
+  .score-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.5rem; text-align: center; margin-bottom: 1rem; }
+  .score-big { font-size: 48px; font-weight: 500; color: #534AB7; }
+  .score-label { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; margin-bottom: 1rem; }
+  .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .score-sub { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px; }
+  .score-sub-val { font-size: 20px; font-weight: 500; }
+  .score-sub-lbl { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+  .band-msg { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.25rem; line-height: 1.6; }
+
+  .nav-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 1rem; }
+  .nav-btn { font-size: 13px; padding: 7px 16px; }
+  .restart-btn { width: 100%; font-size: 14px; padding: 10px; border-radius: var(--border-radius-md); background: #534AB7; color: #fff; border: none; cursor: pointer; font-weight: 500; }
+  .restart-btn:hover { background: #3C3489; }
+
+  .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .filter-label { font-size: 12px; color: var(--color-text-secondary); align-self: center; }
+  .completed-icon { font-size: 13px; }
+</style>
+
+<div id="app">
+  <h2 class="sr-only">IELTS Writing Sentence Quality Quiz — 30 multiple choice questions covering Task Achievement, Coherence & Cohesion, Lexical Resource, and Grammatical Range & Accuracy</h2>
+
+  <div class="header">
+    <h2>IELTS Writing Quality Quiz</h2>
+    <p>Choose the sentence that best meets the IELTS band 7–8 criteria</p>
+  </div>
+
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="progress-label" id="prog-label">0 of 30 answered</div>
+
+  <div class="criteria-tabs" id="tabs"></div>
+  <div id="questions-wrap"></div>
+  <div id="score-wrap" style="display:none"></div>
+</div>
+
+<script>
+const CRITERIA = [
+  { key: 'all', label: 'All questions' },
+  { key: 'TA', label: 'Task Achievement' },
+  { key: 'CC', label: 'Coherence & Cohesion' },
+  { key: 'LR', label: 'Lexical Resource' },
+  { key: 'GR', label: 'Grammatical Range & Accuracy' },
+];
+
+const QUESTIONS = [
+  // TA
+  {
+    id:1, cat:'TA',
+    q: 'You are writing a Task 2 essay on whether governments should fund arts. Which sentence best addresses the prompt directly in the introduction?',
+    options:[
+      'Art is a very important thing and many people like it.',
+      'The question of whether public money should be allocated to arts funding is highly contested, with valid arguments existing on both sides.',
+      'Governments have many responsibilities including education and healthcare.',
+      'People have been making art for thousands of years throughout human history.',
+    ], correct:1,
+    hint:'A strong introduction must paraphrase the question and signal your position or the essay\'s direction.',
+    just:'Option B directly engages with the topic, paraphrases "government funding for arts", and signals a balanced discussion — all key for Task Achievement. Options A, C, and D are vague, off-topic, or merely historical filler.'
+  },
+  {
+    id:2, cat:'TA',
+    q: 'In a Task 2 "discuss both views" essay, which concluding sentence shows full task completion?',
+    options:[
+      'So, I think the second view is better.',
+      'In conclusion, this essay has looked at many things.',
+      'To conclude, while some argue that online learning offers unmatched flexibility, others maintain that face-to-face interaction remains irreplaceable; both perspectives have considerable merit.',
+      'Online and offline learning are both good in different ways.',
+    ], correct:2,
+    hint:'A band 7+ conclusion must reference both views clearly and use formal language.',
+    just:'Option C restates both perspectives with precise vocabulary ("unmatched flexibility", "irreplaceable") and makes a balanced final statement — fulfilling "discuss both views". Options A and D are too informal; B is empty and adds no content.'
+  },
+  {
+    id:3, cat:'TA',
+    q: 'For a Task 1 graph describing rising CO2 levels from 1960–2020, which overview sentence is most appropriate?',
+    options:[
+      'The graph shows CO2 levels.',
+      'CO2 went up and down many times during the period.',
+      'Overall, CO2 concentrations rose consistently throughout the entire period, reaching their highest levels in 2020.',
+      'It is interesting to see how CO2 has changed.',
+    ], correct:2,
+    hint:'Task 1 requires an overview sentence that captures the main trend — not detail, not vague commentary.',
+    just:'Option C identifies the dominant trend (consistent rise), the peak, and the timeframe — exactly what examiners look for in an overview. Options A and D are too vague; B misrepresents the trend if the graph shows steady growth.'
+  },
+  {
+    id:4, cat:'TA',
+    q: 'You are asked to write a formal opinion essay. Which thesis statement best reflects a clear position?',
+    options:[
+      'There are many opinions about this topic.',
+      'This essay will talk about both sides.',
+      'I personally believe that stricter environmental regulations are essential if governments are serious about combating climate change.',
+      'Climate change is a very big problem today.',
+    ], correct:2,
+    hint:'A band 7–8 thesis must commit to a position and signal the essay\'s argument.',
+    just:'Option C presents a clear, defended stance using formal register ("essential", "combating") and directly responds to the prompt. The others are hedging, circular, or too general to serve as a thesis.'
+  },
+  {
+    id:5, cat:'TA',
+    q: 'For Task 1, which sentence best describes a bar chart showing that sales of electric vehicles tripled between 2015 and 2022?',
+    options:[
+      'Electric cars became very popular.',
+      'Sales were higher in 2022 than in 2015.',
+      'The data reveals that electric vehicle sales experienced a threefold increase between 2015 and 2022, indicating rapid market growth.',
+      'People like electric cars more now.',
+    ], correct:2,
+    hint:'Use precise figures and formal language. A "threefold increase" is more accurate and academic than "very popular".',
+    just:'Option C uses exact quantification ("threefold increase"), formal vocabulary ("reveals", "indicating rapid market growth"), and fully reports the key change — meeting Task Achievement criteria at band 7+.'
+  },
+  {
+    id:6, cat:'TA',
+    q: 'Which body paragraph opening best supports a claim about education in a Task 2 essay?',
+    options:[
+      'Education is important because it helps people.',
+      'One compelling argument in favour of free higher education is that it reduces socioeconomic inequality by enabling talented individuals from low-income backgrounds to fulfil their potential.',
+      'Higher education is a good thing for everyone.',
+      'Many countries have universities.',
+    ], correct:1,
+    hint:'A band 7+ body paragraph must state a clear point AND provide specific reasoning.',
+    just:'Option B presents a focused, specific argument ("reduces socioeconomic inequality") and explains the mechanism — exactly what examiners look for. The others are too general or lack a developed line of reasoning.'
+  },
+  {
+    id:7, cat:'TA',
+    q: 'Which sentence most effectively responds to the prompt: "To what extent do you agree that social media harms teenagers?"',
+    options:[
+      'Social media has lots of effects on teenagers.',
+      'I agree with this statement because social media is harmful.',
+      'While social media poses demonstrable risks to adolescent mental health, a blanket prohibition would be disproportionate; instead, guided and regulated use is a more balanced solution.',
+      'Teenagers use social media a lot these days.',
+    ], correct:2,
+    hint:'"To what extent" questions expect you to qualify your agreement — not just say yes or no.',
+    just:'Option C shows a nuanced position ("demonstrable risks" but opposes blanket prohibition), uses formal vocabulary, and proposes a solution — scoring highly on Task Response. The others are underdeveloped or vague.'
+  },
+  {
+    id:8, cat:'TA',
+    q: 'You must write 250 words for Task 2 and address counter-arguments. Which strategy is best?',
+    options:[
+      'Write only about your own view and ignore other views.',
+      'Acknowledge the opposing viewpoint briefly, then refute it with evidence before restating your position.',
+      'Spend equal time on every possible argument without reaching a conclusion.',
+      'Copy the question wording to fill space.',
+    ], correct:1,
+    hint:'Addressing counter-arguments shows critical thinking and helps achieve Task Achievement at band 7+.',
+    just:'Option B reflects the "concession–refutation" technique: acknowledging the other side shows intellectual balance, and refuting it strengthens your argument — key for higher Task Response bands. Ignoring other views (A) or being unfocused (C) lowers band scores.'
+  },
+
+  // CC
+  {
+    id:9, cat:'CC',
+    q: 'Which sentence uses a cohesive device most effectively to connect two contrasting ideas?',
+    options:[
+      'The city has good transport. The city has bad transport.',
+      'Although the city boasts an extensive metro network, the chronic overcrowding during peak hours significantly undermines its efficiency.',
+      'The city has transport but it is bad sometimes.',
+      'The transport in the city is good and also bad.',
+    ], correct:1,
+    hint:'Subordinating conjunctions like "although" signal contrast and show grammatical sophistication.',
+    just:'Option B uses "although" to elegantly signal contrast, employs varied vocabulary ("boasts", "chronic", "undermines"), and forms one complex sentence — demonstrating both cohesion and grammatical range. The others are repetitive or childlike in structure.'
+  },
+  {
+    id:10, cat:'CC',
+    q: 'Which sequence of sentences shows the best paragraph cohesion?',
+    options:[
+      'Cities are growing. There are more people. Jobs are in cities. People move there.',
+      'Urban populations are expanding rapidly. This growth is largely driven by economic migration, as rural residents seek better employment opportunities in metropolitan areas.',
+      'More people live in cities. Also cities have jobs. So they move.',
+      'Cities grow because of people and jobs.',
+    ], correct:1,
+    hint:'Cohesion requires logical linking of ideas — not just listing facts. Look for cause–effect relationships clearly stated.',
+    just:'Option B logically connects cause ("economic migration") and effect ("expanding urban populations") in two coherent sentences with a clear referencing chain ("This growth"). The others list facts without logical connection.'
+  },
+  {
+    id:11, cat:'CC',
+    q: 'Which sentence demonstrates the best use of reference and substitution for cohesion?',
+    options:[
+      'Many students struggle with debt. Many students find it hard to repay debt. Debt is a serious problem.',
+      'Many students graduate with significant debt, and repaying it proves challenging, as this financial burden often delays major life decisions.',
+      'Students have debt. Students repay debt. Debt is a problem.',
+      'Student debt is high and repaying student debt is difficult because of student debt.',
+    ], correct:1,
+    hint:'Good cohesion avoids repetition through pronouns ("it"), demonstratives ("this"), and synonyms.',
+    just:'Option B uses "it" (reference to debt) and "this financial burden" (substitution) to avoid repetition, while linking ideas in a single, complex sentence. Options A, C, and D repeat the noun "debt" excessively.'
+  },
+  {
+    id:12, cat:'CC',
+    q: 'Which transition best introduces an additional argument in a body paragraph?',
+    options:[
+      'Also, pollution is bad.',
+      'Furthermore, air pollution has been conclusively linked to respiratory diseases, placing an enormous strain on public healthcare systems.',
+      'Another thing is pollution.',
+      'Pollution is also another point to add.',
+    ], correct:1,
+    hint:'Additive transitions like "furthermore" are more formal than "also" or "another thing".',
+    just:'Option B uses "Furthermore" — a formal, academic additive connector — and follows it with a specific, developed point. Options A, C, and D use weak or informal connectors and lack detail.'
+  },
+  {
+    id:13, cat:'CC',
+    q: 'Which sentence best demonstrates logical paragraph sequencing?',
+    options:[
+      'Exercise is healthy. People should sleep. Eating vegetables is good.',
+      'First, regular exercise improves cardiovascular health; consequently, individuals who maintain active lifestyles tend to live longer, more productive lives.',
+      'Exercise and sleep and vegetables help health.',
+      'Health is important and exercise is one part of it.',
+    ], correct:1,
+    hint:'Use ordering words ("first") and causal connectors ("consequently") to show logical flow.',
+    just:'Option B opens with a specific claim, then uses "consequently" to show the logical result — creating a cause–effect chain. This demonstrates both coherence (logical ordering) and cohesion (connector use).'
+  },
+  {
+    id:14, cat:'CC',
+    q: 'Which sentence most appropriately ends a body paragraph before moving to a new point?',
+    options:[
+      'So that is why I think this.',
+      'Therefore, the evidence clearly suggests that renewable energy represents not merely an environmental necessity but also a sound long-term economic investment.',
+      'Renewable energy is good for these reasons.',
+      'This shows that energy is important.',
+    ], correct:1,
+    hint:'A paragraph clincher should summarise the point made, not simply restate the topic.',
+    just:'Option B ties together the argument (environmental + economic) with a formal concluding phrase ("the evidence clearly suggests"), reinforcing coherence. The others are vague, informal, or too short to serve as a clincher.'
+  },
+  {
+    id:15, cat:'CC',
+    q: 'Which sentence uses a discourse marker to signal a concession correctly?',
+    options:[
+      'However I agree that some people think differently about this.',
+      'Admittedly, opponents of globalisation raise legitimate concerns about cultural homogenisation; nevertheless, the economic benefits for developing nations are difficult to dismiss.',
+      'But some people disagree with this point.',
+      'Although some people disagree.',
+    ], correct:1,
+    hint:'Band 7+ essays use paired connectors like "admittedly … nevertheless" to show sophisticated argumentation.',
+    just:'Option B uses "Admittedly" to concede a point and "nevertheless" to pivot — a hallmark of Band 7–8 writing. Option A has a comma splice after "However"; C is too informal; D is a sentence fragment.'
+  },
+  {
+    id:16, cat:'CC',
+    q: 'Which of the following shows the clearest referencing chain across two sentences?',
+    options:[
+      'The report showed high unemployment. High unemployment affected the report on the economy.',
+      'The report revealed alarmingly high unemployment rates. These figures prompted policymakers to introduce emergency economic stimulus measures.',
+      'Unemployment was high. The economy was bad.',
+      'The report was important. Unemployment matters too.',
+    ], correct:1,
+    hint:'"These figures" refers back to "high unemployment rates" — a demonstrative reference that chains the sentences.',
+    just:'Option B uses "These figures" as a cohesive demonstrative pronoun, clearly linking the second sentence to the first without redundant repetition. This is a key technique for Coherence & Cohesion band 7+.'
+  },
+
+  // LR
+  {
+    id:17, cat:'LR',
+    q: 'Which sentence demonstrates the best lexical resource for describing economic growth?',
+    options:[
+      'The economy got bigger and more money was made.',
+      'The nation\'s economy expanded significantly.',
+      'The economy experienced robust and sustained growth, propelling the country into the upper echelon of global markets.',
+      'The economic situation was very good and improving.',
+    ], correct:2,
+    hint:'Band 7–8 responses use a wide range of precise, topic-specific vocabulary used accurately.',
+    just:'Option C employs sophisticated collocations ("robust and sustained growth", "propelling", "upper echelon"), demonstrating wide vocabulary range without being forced. Option B is acceptable but limited. Options A and D use basic or imprecise vocabulary.'
+  },
+  {
+    id:18, cat:'LR',
+    q: 'Which sentence best uses vocabulary to describe a downward trend in a graph?',
+    options:[
+      'The number went down a lot.',
+      'There was a decrease.',
+      'The proportion of users declined sharply, plummeting by nearly 40% within a single quarter.',
+      'Less people used it.',
+    ], correct:2,
+    hint:'Use precise quantification AND varied language for trends: "declined sharply", "plummeted", "dropped by X%".',
+    just:'Option C combines a precise verb ("declined sharply"), a more dramatic synonym ("plummeting"), and a specific percentage — showing lexical variety and accuracy. The others are too vague, grammatically weak ("Less people"), or incomplete.'
+  },
+  {
+    id:19, cat:'LR',
+    q: 'Which sentence most accurately collocates academic vocabulary?',
+    options:[
+      'The problem was made worse by lack of funds.',
+      'The issue was strongly damaged by insufficient funding.',
+      'The situation was heavily impacted by restricted financial resources.',
+      'The crisis was exacerbated by a chronic shortage of public funding.',
+    ], correct:3,
+    hint:'"Exacerbate" collocates with problems/crises. Watch for collocations like "severely/greatly impacted" vs. "heavily impacted".',
+    just:'Option D uses the precise collocation "exacerbated by" (made worse), pairs it with "chronic shortage" (another strong collocation), and maintains formal register throughout. Options B and C use incorrect collocations ("strongly damaged", "heavily impacted" — these are unnatural pairings).'
+  },
+  {
+    id:20, cat:'LR',
+    q: 'Which sentence best avoids repetition through lexical variation?',
+    options:[
+      'Education is important. Education gives people skills. Education helps people get jobs.',
+      'Education is vital, as it equips individuals with the skills necessary to secure meaningful employment.',
+      'Education is important and also education provides skills for jobs.',
+      'Education, education, and more education lead to better jobs.',
+    ], correct:1,
+    hint:'Use synonyms and pronouns to avoid repeating the same word in a single sentence or short passage.',
+    just:'Option B replaces "important" with "vital", uses "individuals" instead of "people", and integrates everything into one fluent sentence. The others repeat "education" unnecessarily and are grammatically weak.'
+  },
+  {
+    id:21, cat:'LR',
+    q: 'Which word or phrase is the best academic replacement for "a lot of" in a formal essay?',
+    options:[
+      'loads of',
+      'a great deal of',
+      'tons of',
+      'heaps of',
+    ], correct:1,
+    hint:'Informal quantifiers (loads of, tons of, heaps of) should never appear in IELTS Academic Writing.',
+    just:'"A great deal of" is a standard formal quantifier appropriate for academic writing. The others (loads, tons, heaps) are colloquial and would lower the Lexical Resource band significantly.'
+  },
+  {
+    id:22, cat:'LR',
+    q: 'In an essay about technology, which sentence best uses topic-specific vocabulary accurately?',
+    options:[
+      'The internet has made communication much better for all people.',
+      'Technology has advanced rapidly, making things easier.',
+      'The proliferation of digital communication platforms has fundamentally transformed interpersonal connectivity across demographic boundaries.',
+      'Computers and phones have changed how people talk.',
+    ], correct:2,
+    hint:'Use field-specific terms ("digital communication platforms", "interpersonal connectivity") to demonstrate command of topic vocabulary.',
+    just:'Option C demonstrates mastery of topic-specific language ("proliferation", "digital communication platforms", "interpersonal connectivity", "demographic boundaries") — all used accurately and naturally. Options A, B, and D use basic, non-academic vocabulary.'
+  },
+  {
+    id:23, cat:'LR',
+    q: 'Which sentence shows the best use of idiomatic language appropriate for academic writing?',
+    options:[
+      'Critics have been up in arms about the new policy.',
+      'Critics kicked up a big fuss about the new policy.',
+      'Critics have voiced substantial opposition to the newly implemented policy.',
+      'Critics were very angry and upset about the new policy changes.',
+    ], correct:2,
+    hint:'Colloquial idioms ("up in arms", "kicked up a fuss") are inappropriate in Academic Task 2. Use formal synonyms.',
+    just:'Option C expresses the same idea as the others using formal academic language ("voiced substantial opposition", "newly implemented policy") — appropriate for Band 7+. Options A and B use colloquial idioms that reduce the Lexical Resource band.'
+  },
+  {
+    id:24, cat:'LR',
+    q: 'Which verb phrase best completes this sentence in an academic essay? "The data _____ that urban poverty has increased."',
+    options:[
+      'shows',
+      'says',
+      'indicates convincingly',
+      'tells us',
+    ], correct:2,
+    hint:'Academic writing uses precise, formal reporting verbs. "Indicates" is more formal than "shows"; adding an adverb adds precision.',
+    just:'"Indicates convincingly" is both formal and precise — a strong academic reporting verb with an appropriate adverb. "Shows" is acceptable but basic (band 5–6). "Says" is informal; "tells us" is conversational — both would lower the LR score.'
+  },
+
+  // GR
+  {
+    id:25, cat:'GR',
+    q: 'Which sentence demonstrates the best grammatical range and accuracy?',
+    options:[
+      'Although the government have been implement many policies, the problem of poverty still exist.',
+      'The government has implemented numerous policies; however, poverty remains a persistent and complex social challenge.',
+      'Government implement policy but poverty still there.',
+      'The government implemented many policies, and poverty still exists, and it is a problem.',
+    ], correct:1,
+    hint:'Band 7+ requires a mix of complex structures used accurately — no subject–verb agreement errors, no missing auxiliary verbs.',
+    just:'Option B uses a correctly formed perfect tense ("has implemented"), a semicolon with "however" (advanced punctuation), and a complex noun phrase ("persistent and complex social challenge"). Option A has agreement errors; C omits auxiliary verbs; D overuses "and" (parataxis).'
+  },
+  {
+    id:26, cat:'GR',
+    q: 'Which sentence correctly uses a relative clause?',
+    options:[
+      'The students, that work hard, tend to succeed.',
+      'The students that they work hard tend to succeed.',
+      'The students who dedicate themselves to consistent effort are significantly more likely to achieve academic success.',
+      'The students which work hard tend to succeed.',
+    ], correct:2,
+    hint:'"Who" is used for people; "which" for things; "that" can replace "who" in defining clauses, but not in formal writing. Never use "which" for people.',
+    just:'Option C uses "who" correctly for people, incorporates a richly expanded noun phrase ("dedicate themselves to consistent effort"), and maintains formal register. Option A has a comma-splice issue; B doubles the subject; D uses "which" incorrectly for people.'
+  },
+  {
+    id:27, cat:'GR',
+    q: 'Which sentence most effectively uses the passive voice in an academic context?',
+    options:[
+      'They have built many hospitals in rural areas.',
+      'Many hospitals are being constructed in rural areas as part of a national healthcare expansion initiative.',
+      'Building of hospitals in rural areas is done by government.',
+      'Hospitals are built.',
+    ], correct:1,
+    hint:'The passive is preferred in academic writing when the agent is unknown, unimportant, or deliberately withheld. Make sure it\'s grammatically correct.',
+    just:'Option B uses the passive correctly and naturally ("are being constructed"), includes a post-modifying phrase ("as part of a national healthcare expansion initiative"), and avoids naming an agent appropriately. Options A uses active when passive would be more formal; C is grammatically awkward; D is incomplete.'
+  },
+  {
+    id:28, cat:'GR',
+    q: 'Which sentence uses a conditional structure correctly and academically?',
+    options:[
+      'If governments will invest in education, poverty would be reduced.',
+      'If governments would invest in education, poverty will be reduced.',
+      'Should governments commit to sustained investment in education, poverty rates would likely diminish over time.',
+      'If government invest in education, poverty reduces.',
+    ], correct:2,
+    hint:'An inverted conditional ("Should + subject + verb") is more formal than "If". Avoid mixing tenses incorrectly in conditionals.',
+    just:'Option C uses the advanced inverted conditional ("Should governments commit...") — a high-scoring grammatical structure — and pairs it with an appropriate modal ("would likely diminish"). Options A and B mix tenses incorrectly; D omits the article and uses wrong tense.'
+  },
+  {
+    id:29, cat:'GR',
+    q: 'Which sentence correctly uses a participle clause to add information?',
+    options:[
+      'Having considered all the evidence, it is clear that climate action must be prioritised urgently.',
+      'Having considered all the evidence, climate action must prioritise urgently.',
+      'Considered all the evidence, the action on climate is clear.',
+      'After we considering the evidence, action on climate is clear.',
+    ], correct:0,
+    hint:'Perfect participle clauses ("Having + past participle") must have the same logical subject as the main clause.',
+    just:'Option A correctly uses "Having considered all the evidence" as a perfect participle clause, with the implied subject (the writer/reader) logically matching "it is clear that". Option B has a dangling modifier; C drops "having"; D incorrectly forms the participle.'
+  },
+  {
+    id:30, cat:'GR',
+    q: 'Which sentence best demonstrates a range of grammatical structures within a single, accurate sentence?',
+    options:[
+      'Education is good and people should have it and governments should help.',
+      'Education is important and people need it.',
+      'It is widely acknowledged that access to quality education, particularly in underserved communities, is a fundamental prerequisite for sustainable economic development.',
+      'Education, which is good, should be given to people by governments so they can develop.',
+    ], correct:2,
+    hint:'A band 7–8 sentence may include it-cleft structures, appositive phrases, and embedded clauses — all used accurately.',
+    just:'Option C uses an it-cleft ("It is widely acknowledged that"), a non-defining adverbial phrase ("particularly in underserved communities"), and a complex noun phrase ("fundamental prerequisite for sustainable economic development") — all accurately. Options A and B are simple; D mixes structures clumsily.'
+  },
+];
+
+const CATS = { TA:'Task Achievement', CC:'Coherence & Cohesion', LR:'Lexical Resource', GR:'Grammatical Range & Accuracy' };
+const BADGE = { TA:'badge-ta', CC:'badge-cc', LR:'badge-lr', GR:'badge-gr' };
+const CAT_ICONS = { TA:'ti-target', CC:'ti-link', LR:'ti-vocabulary', GR:'ti-grammar' };
+
+let answers = {};
+let hintsShown = {};
+let activeFilter = 'all';
+
+function getBadgeClass(cat, answered) {
+  return answered ? 'badge-done' : BADGE[cat];
+}
+
+function render() {
+  renderTabs();
+  renderQuestions();
+  updateProgress();
+}
+
+function renderTabs() {
+  const wrap = document.getElementById('tabs');
+  wrap.innerHTML = '';
+  CRITERIA.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (activeFilter === c.key ? ' active' : '');
+    const count = c.key === 'all' ? QUESTIONS.length : QUESTIONS.filter(q=>q.cat===c.key).length;
+    btn.textContent = c.label + ' (' + count + ')';
+    btn.onclick = () => { activeFilter = c.key; render(); };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderQuestions() {
+  const wrap = document.getElementById('questions-wrap');
+  const shown = activeFilter === 'all' ? QUESTIONS : QUESTIONS.filter(q=>q.cat===activeFilter);
+  wrap.innerHTML = '';
+
+  shown.forEach(q => {
+    const answered = answers[q.id] !== undefined;
+    const isCorrect = answers[q.id] === q.correct;
+
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'qcard-'+q.id;
+
+    const optionsHtml = q.options.map((opt, i) => {
+      let cls = 'option-btn';
+      if (answered) {
+        if (i === q.correct) cls += ' reveal-correct';
+        if (i === answers[q.id] && i !== q.correct) cls += ' wrong';
+        if (i === answers[q.id] && i === q.correct) cls = 'option-btn correct';
+      }
+      const letters = ['A','B','C','D'];
+      return `<button class="${cls}" ${answered?'disabled':''} onclick="answer(${q.id},${i})">${letters[i]}. ${opt}</button>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="q-meta">
+        <span class="q-num">Q${q.id}</span>
+        <span class="badge ${getBadgeClass(q.cat, answered)}">${CATS[q.cat]}</span>
+        ${answered ? '<span class="completed-icon">'+(isCorrect?'✓':'✗')+'</span>' : ''}
+      </div>
+      <p class="q-text">${q.q}</p>
+      <button class="hint-btn" onclick="toggleHint(${q.id})"><i class="ti ti-bulb" aria-hidden="true"></i> ${hintsShown[q.id] ? 'Hide hint' : 'Show hint'}</button>
+      <div class="hint-box" id="hint-${q.id}" style="display:${hintsShown[q.id]?'block':'none'}">💡 ${q.hint}</div>
+      <div class="options">${optionsHtml}</div>
+      <div class="justification" id="just-${q.id}" style="display:${answered?'block':'none'}">
+        <strong>${isCorrect?'✓ Correct!':'✗ Not quite.'}</strong> ${q.just}
+      </div>
+    `;
+    wrap.appendChild(card);
+  });
+
+  const allAnswered = Object.keys(answers).length === QUESTIONS.length;
+  document.getElementById('score-wrap').style.display = allAnswered ? 'block' : 'none';
+  if (allAnswered) renderScore();
+}
+
+function answer(qId, idx) {
+  if (answers[qId] !== undefined) return;
+  answers[qId] = idx;
+  render();
+  setTimeout(() => {
+    const card = document.getElementById('qcard-'+qId);
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 100);
+}
+
+function toggleHint(qId) {
+  hintsShown[qId] = !hintsShown[qId];
+  render();
+}
+
+function updateProgress() {
+  const done = Object.keys(answers).length;
+  const pct = Math.round((done / QUESTIONS.length) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = done + ' of ' + QUESTIONS.length + ' answered';
+}
+
+function renderScore() {
+  const total = QUESTIONS.length;
+  const correct = QUESTIONS.filter(q => answers[q.id] === q.correct).length;
+  const pct = Math.round((correct/total)*100);
+
+  const bycat = {};
+  ['TA','CC','LR','GR'].forEach(c => {
+    const qs = QUESTIONS.filter(q=>q.cat===c);
+    const cor = qs.filter(q=>answers[q.id]===q.correct).length;
+    bycat[c] = { cor, tot: qs.length };
+  });
+
+  let band = '';
+  if (pct >= 90) band = 'Excellent! You demonstrate Band 8+ writing instincts. Keep refining your precision.';
+  else if (pct >= 75) band = 'Great work! You\'re operating at Band 7–8 level. Focus on weaker criteria to push higher.';
+  else if (pct >= 60) band = 'Good progress! You\'re around Band 6–7. Review the justifications for missed questions.';
+  else band = 'Keep practising! Work through the hints and justifications — Band 7 is achievable with focused effort.';
+
+  document.getElementById('score-wrap').innerHTML = `
+    <div class="score-card">
+      <div class="score-big">${correct}/${total}</div>
+      <div class="score-label">${pct}% correct</div>
+      <div class="score-grid">
+        ${['TA','CC','LR','GR'].map(c=>`
+          <div class="score-sub">
+            <div class="score-sub-val">${bycat[c].cor}/${bycat[c].tot}</div>
+            <div class="score-sub-lbl">${CATS[c]}</div>
+          </div>
+        `).join('')}
+      </div>
+      <p class="band-msg">${band}</p>
+      <button class="restart-btn" onclick="restart()">Restart quiz</button>
+    </div>
+  `;
+}
+
+function restart() {
+  answers = {};
+  hintsShown = {};
+  activeFilter = 'all';
+  document.getElementById('score-wrap').style.display = 'none';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+render();
+</script>
